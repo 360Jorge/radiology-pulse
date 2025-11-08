@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Radiology Symbol Pulse</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: radial-gradient(circle at top, #020617 0%, #000000 60%, #020617 100%);
+    color: #f9fafb;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+    padding: 1rem;
+  }
+
+  .container {
+    text-align: center;
+    width: 100%;
+    max-width: 480px;
+  }
+
+  .subtitle {
+    font-size: 0.8rem;
+    letter-spacing: 0.25em;
+    color: #9ca3af;
+    margin-bottom: 0.75rem;
+  }
+
+  .title {
+    font-size: clamp(1.3rem, 5vw, 2rem);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    opacity: 0.9;
+  }
+
+  canvas {
+    width: 90vw;
+    max-width: 380px;
+    height: auto;
+    aspect-ratio: 1;
+    border-radius: 24px;
+    box-shadow:
+      0 0 30px rgba(250, 204, 21, 0.35),
+      0 18px 40px rgba(0, 0, 0, 0.9);
+    background: radial-gradient(circle at center, #020617 0%, #000000 70%);
+    display: block;
+    margin: 0 auto 1.2rem auto;
+  }
+
+  .tagline {
+    font-size: clamp(0.85rem, 3vw, 1rem);
+    color: #e5e7eb;
+    opacity: 0.95;
+  }
+
+  .tagline span {
+    color: #facc15;
+    font-weight: 500;
+  }
+</style>
+
+</head>
+<body>
+  <div class="container">
+    <div class="subtitle">☢️ · 🌻 · 🩻</div>
+    
+
+    <canvas id="scene" width="380" height="380"></canvas>
+
+    <p class="tagline">
+      To one of the coolest and most radioactive girls I know!
+    </p>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("scene");
+    const ctx = canvas.getContext("2d");
+
+    // Handle high-DPI / retina
+    function setupCanvas() {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    setupCanvas();
+    window.addEventListener("resize", setupCanvas);
+
+    function drawRadiationSymbol(ctx, alpha, scale) {
+      if (alpha <= 0.001) return;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.scale(scale, scale);
+
+      const outerR = 80;
+      const innerR = 30;
+
+      // Center dark circle
+      ctx.beginPath();
+      ctx.arc(0, 0, 18, 0, Math.PI * 2);
+      ctx.fillStyle = "#111827";
+      ctx.fill();
+
+      // Three blades
+      for (let i = 0; i < 3; i++) {
+        const baseAngle = (i * 2 * Math.PI) / 3;
+        const gap = Math.PI / 12; // 15 degrees gap
+        const start = baseAngle + gap;
+        const end = baseAngle + (2 * Math.PI) / 3 - gap;
+
+        ctx.beginPath();
+        ctx.moveTo(innerR * Math.cos(start), innerR * Math.sin(start));
+        ctx.arc(0, 0, outerR, start, end);
+        ctx.lineTo(innerR * Math.cos(end), innerR * Math.sin(end));
+        ctx.arc(0, 0, innerR, end, start, true);
+        ctx.closePath();
+        ctx.fillStyle = "#facc15";
+        ctx.fill();
+      }
+
+      // Outer ring
+      ctx.beginPath();
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = "#facc15";
+      ctx.arc(0, 0, outerR + 10, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function drawSunflower(ctx, alpha, scale) {
+  if (alpha <= 0.001) return;
+
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.scale(scale, scale);
+
+  const petalCount = 24;
+  const petalLength = 60;
+  const petalWidth = 18;
+  const petalRadius = 38;     // distance from center to start of petals
+  const centerRadius = 28;    // dark center
+  const seedRadius = 22;      // ring where seeds sit
+
+  // PETALS
+  for (let i = 0; i < petalCount; i++) {
+    const theta = (i * 2 * Math.PI) / petalCount;
+
+    ctx.save();
+    ctx.rotate(theta);
+
+    ctx.beginPath();
+    // Elliptical petal, centered above the origin
+    ctx.ellipse(
+      0,
+      -(petalRadius + petalLength / 2),
+      petalWidth,
+      petalLength / 2,
+      0,
+      0,
+      Math.PI * 2
+    );
+
+    const grad = ctx.createLinearGradient(
+      0,
+      -(petalRadius + petalLength),
+      0,
+      -(petalRadius)
+    );
+    grad.addColorStop(0, "#fef3c7");  // light tip
+    grad.addColorStop(1, "#fbbf24");  // deeper golden base
+
+    ctx.fillStyle = grad;
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // CENTER DISK
+  const centerGrad = ctx.createRadialGradient(0, 0, 4, 0, 0, centerRadius);
+  centerGrad.addColorStop(0, "#8d4b20");
+  centerGrad.addColorStop(0.5, "#6b3a13");
+  centerGrad.addColorStop(1, "#3b2410");
+
+  ctx.beginPath();
+  ctx.fillStyle = centerGrad;
+  ctx.arc(0, 0, centerRadius, 0, Math.PI * 2);
+  ctx.fill();
+
+  // SEED RING (little dots in a circle)
+  ctx.fillStyle = "rgba(249, 250, 251, 0.11)";
+  const seedCount = 40;
+  for (let i = 0; i < seedCount; i++) {
+    const ang = (i * 2 * Math.PI) / seedCount;
+    const sx = seedRadius * Math.cos(ang);
+    const sy = seedRadius * Math.sin(ang);
+    ctx.beginPath();
+    ctx.arc(sx, sy, 2.1, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.restore();
+}
+
+
+    function animate(timestamp) {
+      const rect = canvas.getBoundingClientRect();
+      const w = rect.width;
+      const h = rect.height;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Background glow field
+      const bgGrad = ctx.createRadialGradient(
+        w / 2,
+        h / 2,
+        10,
+        w / 2,
+        h / 2,
+        w * 0.75
+      );
+      bgGrad.addColorStop(0, "#020617");
+      bgGrad.addColorStop(1, "#000000");
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      const cycleDuration = 4000; // ms full morph (radiology -> sunflower -> radiology)
+      const t = (timestamp % cycleDuration) / cycleDuration;
+      const morph = 0.5 - 0.5 * Math.cos(2 * Math.PI * t); // smooth 0→1→0
+      const pulse = 1 + 0.06 * Math.sin(2 * Math.PI * t * 2);
+
+      ctx.save();
+      ctx.translate(w / 2, h / 2);
+
+      // Yellow glow behind everything
+      ctx.save();
+      ctx.globalAlpha = 0.45 + 0.25 * Math.sin(2 * Math.PI * t * 2);
+      ctx.beginPath();
+      const glowRadius = 110 * pulse;
+      const glowGrad = ctx.createRadialGradient(0, 0, 10, 0, 0, glowRadius);
+      glowGrad.addColorStop(0, "#fff7a3");
+      glowGrad.addColorStop(0.4, "#facc15aa");
+      glowGrad.addColorStop(1, "rgba(250, 204, 21, 0)");
+      ctx.fillStyle = glowGrad;
+      ctx.arc(0, 0, glowRadius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      const baseScale = 0.95 * pulse;
+
+      // Radiation symbol fading out
+      drawRadiationSymbol(ctx, 1 - morph, baseScale);
+
+      // Sunflower fading in
+      drawSunflower(ctx, morph, baseScale);
+
+      ctx.restore();
+      
+      
+
+      requestAnimationFrame(animate);
+    }
+    
+
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
